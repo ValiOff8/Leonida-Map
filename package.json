@@ -1,0 +1,16 @@
+{
+  "name": "leonida-map",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "npm run build && npm start",
+    "start": "node scripts/serve.mjs",
+    "typecheck": "node node_modules/typescript/lib/tsc.js --noEmit && node node_modules/typescript/lib/tsc.js --noEmit -p tsconfig.worker.json"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

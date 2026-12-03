@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Explore Leonida, search locations, and track your discoveries.">
+  <title>Leonida-Map</title>
+  <link rel="icon" href="./compass.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/leaflet/leaflet.css">
+  <link rel="stylesheet" href="./leonida-map.css">
+</head>
+<body>
+  <main class="workspace">
+    <aside id="sidebar" aria-label="Map filters and search">
+      <div class="side-top">
+        <div class="heading-row">
+          <div class="brand"><span class="brand-mark" aria-hidden="true"><i data-icon="compass"></i></span><h1>Leonida-Map</h1></div>
+          <button id="collapse" class="icon-button subtle" title="Hide sidebar" aria-label="Hide sidebar"><i data-icon="panel"></i></button>
+        </div>
+        <div class="search-box">
+          <i data-icon="search"></i>
+          <input id="search" type="search" placeholder="Search places and pins" aria-label="Search places and pins" autocomplete="off" spellcheck="false">
+          <kbd id="shortcut">Ctrl F</kbd>
+        </div>
+        <div class="progress-heading"><h3>Collection progress</h3><span id="progress-count">–</span></div>
+        <progress id="progress" aria-label="Collection progress" max="1" value="0"></progress>
+        <label class="toggle-row"><span>Show only uncollected</span><input id="open-only" type="checkbox" role="switch"><span class="switch" aria-hidden="true"></span></label>
+      </div>
+      <div id="side-content" class="scroll-region"></div>
+      <div class="side-footer">
+        <button id="show-pins" class="footer-button" aria-pressed="false"><i data-icon="pin"></i>My pins <span id="pin-count">0</span></button>
+        <button id="quick-add" class="icon-button" aria-label="Add pin" title="Add pin"><i data-icon="plus"></i></button>
+      </div>
+    </aside>
+    <section class="map-shell" aria-label="Interactive map of Leonida">
+      <nav id="map-tools" class="map-toolbar" aria-label="Map tools">
+        <label class="map-switch style-switch" title="Switch between overview and detail maps">
+          <input id="map-style" type="checkbox" role="switch" aria-label="Detail map" aria-description="Off shows the overview map.">
+          <span aria-hidden="true">Overview</span>
+          <span aria-hidden="true">Detail</span>
+        </label>
+        <label class="map-switch theme-switch" title="Switch between day and night">
+          <input id="night-mode" type="checkbox" role="switch" aria-label="Night mode" aria-description="Off shows the day map." checked>
+          <span aria-hidden="true"><i data-icon="sun"></i></span>
+          <span aria-hidden="true"><i data-icon="moon"></i></span>
+        </label>
+        <button class="icon-button" id="open-tools" aria-label="Data and backups" title="Data and backups"><i data-icon="settings"></i></button>
+      </nav>
+      <div id="map" aria-label="Leonida map"></div>
+      <button id="expand" class="map-button" aria-label="Show sidebar" title="Show sidebar" hidden><i data-icon="panel"></i></button>
+      <div id="map-status" role="status">Loading the map…</div>
+      <div id="placement" hidden><span id="placement-label"></span><button id="place-center">Use map center</button><button id="cancel-place" class="icon-button" title="Cancel" aria-label="Cancel"><i data-icon="close"></i></button></div>
+      <div id="detail" hidden aria-label="Location details"></div>
+      <div id="map-navigation" class="map-controls">
+        <button id="zoom-in" class="map-button" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button>
+        <button id="zoom-out" class="map-button" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button>
+        <button id="fit" class="map-button" title="Fit all of Leonida" aria-label="Fit all of Leonida"><i data-icon="fit"></i></button>
+      </div>
+      <button id="credits" title="View map source and license">Map data</button>
+    </section>
+  </main>
+  <dialog id="tools-dialog" aria-labelledby="tools-heading">
+    <div class="heading-row"><h2 id="tools-heading">Data and backups</h2><button class="icon-button" data-close title="Close" aria-label="Close"><i data-icon="close"></i></button></div>
+    <h3>Personal backup</h3>
+    <p>Progress, pins, and the map view are saved in this browser. Export them as a JSON backup or restore a saved copy.</p>
+    <p id="profile-status" role="status">Personal storage is currently unavailable.</p>
+    <div class="dialog-actions"><button id="export"><i data-icon="download"></i>Export backup</button><button id="import"><i data-icon="upload"></i>Restore backup</button></div>
+    <div class="source-info"><h3>Map sources</h3><div id="source"></div></div>
+  </dialog>
+  <input id="backup-file" type="file" accept=".json,application/json" hidden>
+  <dialog id="restore-dialog" aria-labelledby="restore-heading">
+    <h2 id="restore-heading">Restore backup?</h2>
+    <p>This will replace all progress, pins, and map settings in this browser.</p>
+    <p id="restore-error" class="form-error" role="alert" hidden></p>
+    <div class="dialog-actions"><button type="button" data-close>Cancel</button><button type="button" id="confirm-restore" class="primary">Restore backup</button></div>
+  </dialog>
+  <dialog id="pin-dialog" aria-labelledby="pin-heading">
+    <form id="pin-form">
+      <div class="heading-row"><h2 id="pin-heading">Add pin</h2><button type="button" class="icon-button" data-close title="Close" aria-label="Close"><i data-icon="close"></i></button></div>
+      <label for="pin-title">Title</label><input id="pin-title" name="title" maxlength="200" required autocomplete="off">
+      <label for="pin-note">Note</label><textarea id="pin-note" name="note" rows="4" maxlength="4096"></textarea>
+      <p id="pin-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" data-close>Cancel</button><button type="submit" class="primary">Save pin</button></div>
+    </form>
+  </dialog>
+  <div id="notice" hidden role="status" aria-live="polite"></div>
+  <script src="./assets/leaflet/leaflet.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
